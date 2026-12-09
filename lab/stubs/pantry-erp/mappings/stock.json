@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/erp/stock/SKU[0-9]{5}",
+    "headers": {
+      "X-Service-Key": {
+        "equalTo": "lab-erp-key"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
+    "jsonBody": {
+      "Sku": "{{request.pathSegments.[2]}}",
+      "Description": "Tortilla wraps 12in",
+      "QtyOnHand": 340,
+      "Uom": "EA",
+      "ReorderLevel": 100,
+      "WarehouseBin": "B-07"
+    }
+  }
+}

@@ -1,0 +1,102 @@
+# ESB Kitchen learning lab. Synthetic data only.
+# Start it with setup.ps1 (it creates .env and bootstraps Gitea first).
+name: esb-kitchen
+
+x-stub: &stub
+  image: wiremock/wiremock:3.13.1
+  command: ["--global-response-templating"]
+  networks: [kitchen]
+
+services:
+  gitea:
+    image: docker.gitea.com/gitea:1.24.6
+    container_name: kitchen-gitea
+    environment:
+      - GITEA__security__INSTALL_LOCK=true
+      - GITEA__server__ROOT_URL=http://kitchen-gitea:3000/
+      - GITEA__database__DB_TYPE=sqlite3
+    ports: ["13000:3000"]
+    volumes: [gitea-data:/data]
+    networks: [kitchen]
+
+  postgres:
+    image: postgres:18.4
+    container_name: kitchen-karavan-pg
+    environment:
+      POSTGRES_USER: ${KARAVAN_DATASOURCE_USERNAME}
+      POSTGRES_PASSWORD: ${KARAVAN_DATASOURCE_PASSWORD}
+      POSTGRES_DB: karavan
+    volumes: [karavan-pg:/var/lib/postgresql]
+    networks: [kitchen]
+
+  registry:
+    image: registry:2
+    container_name: kitchen-registry
+    labels: ["org.apache.camel.karavan/type=internal"]
+    ports: ["15000:5000"]
+    volumes: [registry-data:/var/lib/registry]
+    networks: [kitchen]
+
+  karavan:
+    image: ghcr.io/apache/camel-karavan:4.22.2
+    container_name: kitchen-karavan
+    depends_on: [gitea, postgres, registry]
+    ports: ["18080:8080"]
+    environment:
+      - PLATFORM_PASSWORD=${PLATFORM_PASSWORD}
+      - KARAVAN_GIT_REPOSITORY=http://kitchen-gitea:3000/kitchen/esb.git
+      - KARAVAN_GIT_USERNAME=kitchen
+      - KARAVAN_GIT_PASSWORD=${GITEA_PASSWORD}
+      - KARAVAN_GIT_BRANCH=main
+      - KARAVAN_CONTAINER_IMAGE_REGISTRY=kitchen-registry:5000
+      - KARAVAN_CONTAINER_IMAGE_GROUP=kitchen
+      - KARAVAN_DOCKER_NETWORK=kitchen
+      - KARAVAN_DEVMODE_IMAGE=ghcr.io/apache/camel-karavan-devmode:4.22.2
+      - KARAVAN_DATASOURCE_USERNAME=${KARAVAN_DATASOURCE_USERNAME}
+      - KARAVAN_DATASOURCE_PASSWORD=${KARAVAN_DATASOURCE_PASSWORD}
+      - KARAVAN_DATASOURCE_URL=jdbc:postgresql://kitchen-karavan-pg:5432/karavan
+      - KARAVAN_DATASOURCE_SCHEMAS=public
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    labels: ["org.apache.camel.karavan/type=internal"]
+    networks: [kitchen]
+
+  apim:
+    image: wso2/wso2am:4.7.0
+    container_name: kitchen-apim
+    ports: ["9443:9443", "8243:8243"]
+    networks: [kitchen]
+
+  menu-service:
+    <<: *stub
+    container_name: kitchen-menu-service
+    ports: ["18089:8080"]
+    volumes: ["./stubs/menu:/home/wiremock:ro"]
+  orders-service:
+    <<: *stub
+    container_name: kitchen-orders-service
+    volumes: ["./stubs/orders:/home/wiremock:ro"]
+  payments-gateway:
+    <<: *stub
+    container_name: kitchen-payments-gateway
+    volumes: ["./stubs/payments:/home/wiremock:ro"]
+  pantry-erp:
+    <<: *stub
+    container_name: kitchen-pantry-erp
+    volumes: ["./stubs/pantry-erp:/home/wiremock:ro"]
+  nutrition-api:
+    <<: *stub
+    container_name: kitchen-nutrition-api
+    volumes: ["./stubs/nutrition:/home/wiremock:ro"]
+  assistant:
+    <<: *stub
+    container_name: kitchen-assistant
+    volumes: ["./stubs/assistant:/home/wiremock:ro"]
+
+volumes:
+  gitea-data:
+  karavan-pg:
+  registry-data:
+
+networks:
+  kitchen:
+    name: kitchen

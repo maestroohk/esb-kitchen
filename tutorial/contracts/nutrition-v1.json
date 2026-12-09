@@ -1,0 +1,114 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Nutrition API",
+    "version": "v1",
+    "description": "Existing nutrition service, published as a pass-through."
+  },
+  "servers": [
+    {
+      "url": "http://kitchen-nutrition-api:8080/api/nutrition"
+    }
+  ],
+  "paths": {
+    "/analyse": {
+      "post": {
+        "operationId": "analyseRecipe",
+        "summary": "Analyse a recipe's nutrition",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "recipe"
+                ],
+                "properties": {
+                  "recipe": {
+                    "type": "string"
+                  },
+                  "ingredients": {
+                    "type": "array"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "recipe": "Spicy Bean Wrap",
+                  "kcal": 540
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/allergen-check": {
+      "post": {
+        "operationId": "checkAllergens",
+        "summary": "Check ingredients for allergens",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ingredients"
+                ],
+                "properties": {
+                  "ingredients": {
+                    "type": "array"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "containsAllergens": true,
+                  "allergens": [
+                    "GLUTEN"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "NOT_FOUND"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

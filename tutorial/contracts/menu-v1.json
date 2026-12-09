@@ -1,0 +1,211 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Menu API",
+    "version": "v1",
+    "description": "Menu items, allergens and categories. Served by the menu-integration Camel project, which hides internal cost fields."
+  },
+  "servers": [
+    {
+      "url": "http://menu-integration:8080/menu"
+    }
+  ],
+  "paths": {
+    "/items/{itemId}": {
+      "get": {
+        "operationId": "getMenuItem",
+        "summary": "Get a menu item",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ITM1001",
+              "pattern": "^ITM[0-9]{4}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "itemId": "ITM1001",
+                  "name": "Spicy Bean Wrap",
+                  "category": "WRAPS",
+                  "price": 12.5,
+                  "currency": "USD",
+                  "available": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid item id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Menu service failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Menu service timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/{itemId}/allergens": {
+      "get": {
+        "operationId": "getItemAllergens",
+        "summary": "Get an item's allergens",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ITM1001",
+              "pattern": "^ITM[0-9]{4}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "itemId": "ITM1001",
+                  "allergens": [
+                    "GLUTEN",
+                    "SESAME"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid item id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items": {
+      "get": {
+        "operationId": "listItemsByCategory",
+        "summary": "List items in a category",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "WRAPS",
+              "pattern": "^[A-Z]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "items": [
+                    {
+                      "itemId": "ITM1001",
+                      "name": "Spicy Bean Wrap",
+                      "price": 12.5,
+                      "available": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "NOT_FOUND"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

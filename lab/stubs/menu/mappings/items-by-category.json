@@ -1,0 +1,37 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/menu/items",
+    "queryParameters": {
+      "category": {
+        "matches": "[A-Z]+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "items": [
+        {
+          "itemId": "ITM1001",
+          "title": "Spicy Bean Wrap",
+          "priceMinor": 1250,
+          "currency": "USD",
+          "isAvailable": true,
+          "costPriceMinor": 410
+        },
+        {
+          "itemId": "ITM1002",
+          "title": "Grilled Veggie Wrap",
+          "priceMinor": 1150,
+          "currency": "USD",
+          "isAvailable": false,
+          "costPriceMinor": 380
+        }
+      ]
+    }
+  }
+}

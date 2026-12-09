@@ -1,0 +1,15 @@
+{
+  "priority": 10,
+  "request": {
+    "urlPathPattern": "/api/orders/.*"
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "error": "ORDER_NOT_FOUND"
+    }
+  }
+}

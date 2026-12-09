@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/api/assistant/faqs"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "q": "Do you deliver after 10pm?",
+        "a": "Yes, until midnight."
+      },
+      {
+        "q": "Can I change an order?",
+        "a": "Within 5 minutes of placing it."
+      }
+    ]
+  }
+}

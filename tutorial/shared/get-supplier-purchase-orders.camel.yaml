@@ -1,0 +1,43 @@
+- route:
+    id: getSupplierPurchaseOrders
+    from:
+      uri: direct
+      parameters:
+        name: getSupplierPurchaseOrders
+      steps:
+        - setVariable:
+            name: supplierCode
+            expression:
+              simple:
+                expression: ${header.supplierCode}
+        - setVariable:
+            name: year
+            expression:
+              simple:
+                expression: ${header.year}
+        - removeHeaders:
+            pattern: "*"
+        - validate:
+            expression:
+              simple:
+                expression: ${variable.supplierCode} regex '^SUP[0-9]{2}$' && ${variable.year} regex '^20[0-9]{2}$'
+        - setHeader:
+            name: X-Service-Key
+            expression:
+              simple:
+                expression: "{{pantryerp.serviceKey}}"
+        - toD:
+            uri: http
+            parameters:
+              httpUri: "{{pantryerp.url}}/erp/purchase-orders/${variable.supplierCode}?year=${variable.year}"
+        - setBody:
+            expression:
+              jq:
+                expression: "{supplierCode: .Supplier, year: (.Year | tonumber), openOrders: .OpenOrders, total: (.TotalMinor / 100), currency: .Currency}"
+        - removeHeaders:
+            pattern: "*"
+        - setHeader:
+            name: Content-Type
+            expression:
+              constant:
+                expression: application/json

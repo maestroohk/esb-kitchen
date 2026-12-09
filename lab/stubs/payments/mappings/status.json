@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/Payments/PAY[0-9]+",
+    "headers": {
+      "X-Api-Key": {
+        "equalTo": "lab-pay-key"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
+    "jsonBody": {
+      "PaymentRef": "{{request.pathSegments.[1]}}",
+      "Status": "CAPTURED",
+      "CompletedAt": "2027-01-15T10:15:00Z"
+    }
+  }
+}

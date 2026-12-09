@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/api/nutrition/analyse"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
+    "jsonBody": {
+      "recipe": "{{jsonPath request.body '$.recipe'}}",
+      "kcal": 540,
+      "proteinG": 21,
+      "saltG": 1.8,
+      "source": "synthetic-lab"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# Generated per machine by lab/setup.ps1 - contains passwords
+.env
+lab/.env
+
+# Videos are too large for Git; copy them separately
+*.mp4
+*.srt
+*.webm

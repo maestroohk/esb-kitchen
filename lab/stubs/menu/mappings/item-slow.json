@@ -1,0 +1,24 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/menu/items/ITM9504"
+  },
+  "response": {
+    "status": 200,
+    "fixedDelayMilliseconds": 6000,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "itemId": "ITM9504",
+      "title": "Slow Soup",
+      "categoryCode": "SOUPS",
+      "priceMinor": 900,
+      "currency": "USD",
+      "isAvailable": true,
+      "costPriceMinor": 200,
+      "supplierMarginPct": 10
+    }
+  }
+}

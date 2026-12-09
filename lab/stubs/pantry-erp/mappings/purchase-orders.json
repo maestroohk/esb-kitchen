@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/erp/purchase-orders/SUP[0-9]{2}",
+    "headers": {
+      "X-Service-Key": {
+        "equalTo": "lab-erp-key"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
+    "jsonBody": {
+      "Supplier": "{{request.pathSegments.[2]}}",
+      "Year": "{{request.query.year}}",
+      "OpenOrders": 3,
+      "TotalMinor": 845000,
+      "Currency": "USD"
+    }
+  }
+}

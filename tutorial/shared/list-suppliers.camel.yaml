@@ -1,0 +1,29 @@
+- route:
+    id: listSuppliers
+    from:
+      uri: direct
+      parameters:
+        name: listSuppliers
+      steps:
+        - removeHeaders:
+            pattern: "*"
+        - setHeader:
+            name: X-Service-Key
+            expression:
+              simple:
+                expression: "{{pantryerp.serviceKey}}"
+        - toD:
+            uri: http
+            parameters:
+              httpUri: "{{pantryerp.url}}/erp/suppliers"
+        - setBody:
+            expression:
+              jq:
+                expression: "[.[] | {code: .Code, name: .Name, region: .Region}]"
+        - removeHeaders:
+            pattern: "*"
+        - setHeader:
+            name: Content-Type
+            expression:
+              constant:
+                expression: application/json

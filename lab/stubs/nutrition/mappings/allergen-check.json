@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/api/nutrition/allergen-check"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "containsAllergens": true,
+      "allergens": [
+        "GLUTEN"
+      ]
+    }
+  }
+}

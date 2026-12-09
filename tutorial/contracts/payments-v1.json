@@ -1,0 +1,214 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Payments API",
+    "version": "v1",
+    "description": "Card and mobile-money payments. Served by the payments-integration Camel project, which adds the gateway's API key and translates field names."
+  },
+  "servers": [
+    {
+      "url": "http://payments-integration:8080/payments"
+    }
+  ],
+  "paths": {
+    "/authorize": {
+      "post": {
+        "operationId": "authorizePayment",
+        "summary": "Authorize a payment for an order",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "orderId",
+                  "amount",
+                  "currency"
+                ],
+                "properties": {
+                  "orderId": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "paymentRef": "PAY20270001",
+                  "orderId": "ORD000123",
+                  "status": "AUTHORIZED"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Gateway failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{paymentRef}/capture": {
+      "post": {
+        "operationId": "capturePayment",
+        "summary": "Capture an authorized payment",
+        "parameters": [
+          {
+            "name": "paymentRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "PAY20270001",
+              "pattern": "^PAY[0-9]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "paymentRef": "PAY20270001",
+                  "status": "CAPTURED"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Gateway failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{paymentRef}": {
+      "get": {
+        "operationId": "getPayment",
+        "summary": "Get a payment's status",
+        "parameters": [
+          {
+            "name": "paymentRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "PAY20270001",
+              "pattern": "^PAY[0-9]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "paymentRef": "PAY20270001",
+                  "status": "CAPTURED",
+                  "completedAt": "2027-01-15T10:15:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Gateway failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "NOT_FOUND"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

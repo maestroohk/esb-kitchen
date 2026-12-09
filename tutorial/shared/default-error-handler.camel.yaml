@@ -1,0 +1,102 @@
+- route:
+    id: route-error-handler
+    description: Default DLQ
+    from:
+      uri: direct
+      parameters:
+        name: defaultDLQ
+      steps:
+        - log:
+            message: '"[" + exchange.exchangeId + "] " + exchangeProperties.CamelExceptionCaught'
+        - removeHeaders:
+            pattern: "*"
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: ${exchangeProperty.CamelExceptionCaught} is 'org.apache.camel.ValidationException'
+                steps:
+                  - setVariable:
+                      name: status
+                      expression:
+                        constant:
+                          expression: "400"
+                  - setVariable:
+                      name: code
+                      expression:
+                        constant:
+                          expression: INVALID_REQUEST
+              - expression:
+                  simple:
+                    expression: ${exchangeProperty.CamelExceptionCaught} is 'java.net.SocketTimeoutException'
+                steps:
+                  - setVariable:
+                      name: status
+                      expression:
+                        constant:
+                          expression: "504"
+                  - setVariable:
+                      name: code
+                      expression:
+                        constant:
+                          expression: BACKEND_TIMEOUT
+              - expression:
+                  simple:
+                    expression: ${exchangeProperty.CamelExceptionCaught} is 'org.apache.camel.http.base.HttpOperationFailedException' && ${exchangeProperty.CamelExceptionCaught.statusCode} == 404
+                steps:
+                  - setVariable:
+                      name: status
+                      expression:
+                        constant:
+                          expression: "404"
+                  - setVariable:
+                      name: code
+                      expression:
+                        constant:
+                          expression: NOT_FOUND
+              - expression:
+                  simple:
+                    expression: ${exchangeProperty.CamelExceptionCaught} is 'org.apache.camel.http.base.HttpOperationFailedException'
+                steps:
+                  - setVariable:
+                      name: status
+                      expression:
+                        constant:
+                          expression: "502"
+                  - setVariable:
+                      name: code
+                      expression:
+                        constant:
+                          expression: BACKEND_ERROR
+            otherwise:
+              steps:
+                - setVariable:
+                    name: status
+                    expression:
+                      constant:
+                        expression: "500"
+                - setVariable:
+                    name: code
+                    expression:
+                      constant:
+                        expression: INTERNAL_ERROR
+        - setHeader:
+            name: CamelHttpResponseCode
+            expression:
+              simple:
+                expression: ${variable.status}
+        - setHeader:
+            name: Content-Type
+            expression:
+              constant:
+                expression: application/json
+        - setBody:
+            expression:
+              simple:
+                expression: '{"code":"${variable.code}","traceId":"${exchangeId}"}'
+- routeConfiguration:
+    errorHandler:
+      deadLetterChannel:
+        deadLetterUri: direct:defaultDLQ
+        redeliveryPolicy:
+          maximumRedeliveries: 0

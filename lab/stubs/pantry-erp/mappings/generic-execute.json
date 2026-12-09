@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/erp/execute",
+    "headers": {
+      "X-Service-Key": {
+        "equalTo": "lab-erp-key"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "warning": "Generic command executed. This endpoint must never be exposed to consumers."
+    }
+  }
+}

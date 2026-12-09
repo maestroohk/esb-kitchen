@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPathPattern": "/api/orders/ORD[0-9]{6}/cancel"
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
+    "jsonBody": {
+      "orderId": "{{request.pathSegments.[2]}}",
+      "status": "CANCELLING"
+    }
+  }
+}

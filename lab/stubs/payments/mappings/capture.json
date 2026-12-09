@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPathPattern": "/Payments/PAY[0-9]+/Capture",
+    "headers": {
+      "X-Api-Key": {
+        "equalTo": "lab-pay-key"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
+    "jsonBody": {
+      "PaymentRef": "{{request.pathSegments.[1]}}",
+      "Status": "CAPTURED"
+    }
+  }
+}

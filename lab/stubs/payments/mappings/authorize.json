@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/Payments/Authorize",
+    "headers": {
+      "X-Api-Key": {
+        "equalTo": "lab-pay-key"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
+    "jsonBody": {
+      "PaymentRef": "PAY20270001",
+      "OrderRef": "{{jsonPath request.body '$.OrderRef'}}",
+      "AmountMinor": "{{jsonPath request.body '$.AmountMinor'}}",
+      "Status": "AUTHORIZED",
+      "AcquirerCode": "A7"
+    }
+  }
+}

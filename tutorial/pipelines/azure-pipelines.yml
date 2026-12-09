@@ -1,0 +1,64 @@
+# Training example: how the menu-integration integration and its API could move dev -> UAT -> prod.
+# Not connected to any real Azure DevOps project.
+
+trigger:
+  branches:
+    include: [ main ]
+  paths:
+    include: [ menu-integration/* ]
+
+pool:
+  name: self-hosted-linux   # self-hosted agent inside the private network
+
+variables:
+  project: menu-integration
+  registry: kitchenregistry.azurecr.io
+  image: $(registry)/integrations/$(project):$(Build.SourceVersion)
+
+stages:
+  - stage: Build
+    jobs:
+      - job: build
+        steps:
+          - script: |
+              camel validate yaml $(project)/*.camel.yaml
+            displayName: Validate Camel routes
+          - script: |
+              camel export --runtime=camel-main --directory=.export $(project)/*
+              mvn -f .export verify
+            displayName: Export to Maven and run tests
+          - script: |
+              mvn -f .export com.google.cloud.tools:jib-maven-plugin:3.5.2:build -Djib.to.image=$(image)
+            displayName: Build and push image
+          - script: trivy image --exit-code 1 --severity HIGH,CRITICAL $(image)
+            displayName: Scan image for vulnerabilities
+          - publish: apis/menu-integration
+            artifact: api-project
+
+  - stage: UAT
+    dependsOn: Build
+    jobs:
+      - deployment: deploy_uat
+        environment: kitchen-uat          # approvals are configured on the environment
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: |
+                    ssh deploy@uat-host "podman pull $(image) && podman-compose -f /opt/menu-integration/compose.yaml up -d"
+                  displayName: Deploy integration image
+                - script: |
+                    apictl login uat -u $(APIM_UAT_USER) -p $(APIM_UAT_PASSWORD) -k
+                    apictl import api -f $(Pipeline.Workspace)/api-project --params params-uat.yaml -e uat --update --rotate-revision
+                  displayName: Import API into UAT API Manager
+
+  - stage: Prod
+    dependsOn: UAT
+    jobs:
+      - deployment: deploy_prod
+        environment: kitchen-prod         # second approval, change window
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: echo "same steps as UAT, with prod parameters"

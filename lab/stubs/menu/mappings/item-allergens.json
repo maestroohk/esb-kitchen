@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/menu/items/ITM[0-9]{4}/allergens"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
+    "jsonBody": {
+      "itemId": "{{request.pathSegments.[3]}}",
+      "allergens": [
+        "GLUTEN",
+        "SESAME"
+      ],
+      "labCertified": false
+    }
+  }
+}

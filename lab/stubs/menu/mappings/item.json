@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/menu/items/ITM[0-9]{4}"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
+    "jsonBody": {
+      "itemId": "{{request.pathSegments.[3]}}",
+      "title": "Spicy Bean Wrap",
+      "categoryCode": "WRAPS",
+      "priceMinor": 1250,
+      "currency": "USD",
+      "isAvailable": true,
+      "costPriceMinor": 410,
+      "supplierMarginPct": 18
+    }
+  }
+}

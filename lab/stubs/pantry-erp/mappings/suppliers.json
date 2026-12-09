@@ -1,0 +1,34 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/erp/suppliers",
+    "headers": {
+      "X-Service-Key": {
+        "equalTo": "lab-erp-key"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "Code": "SUP01",
+        "Name": "Green Valley Produce",
+        "Region": "North"
+      },
+      {
+        "Code": "SUP02",
+        "Name": "Baker Brothers",
+        "Region": "East"
+      },
+      {
+        "Code": "SUP03",
+        "Name": "Spice Route Traders",
+        "Region": "West"
+      }
+    ]
+  }
+}

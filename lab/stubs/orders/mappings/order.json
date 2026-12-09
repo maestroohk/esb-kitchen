@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/orders/ORD[0-9]{6}"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
+    "jsonBody": {
+      "orderId": "{{request.pathSegments.[2]}}",
+      "status": "PREPARING",
+      "items": [
+        {
+          "itemId": "ITM1001",
+          "quantity": 2
+        }
+      ],
+      "totalMinor": 2500,
+      "currency": "USD"
+    }
+  }
+}
