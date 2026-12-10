@@ -51,7 +51,11 @@ $pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("kitchen:$gite
 $repoStatus = & curl.exe -s -o NUL -w "%{http_code}" -H "Authorization: Basic $pair" "http://localhost:13000/api/v1/repos/kitchen/esb"
 if ($repoStatus -ne '200') {
     $body = '{"name":"esb","auto_init":true,"default_branch":"main","private":false}'
-    $body | & curl.exe -s -o NUL -H "Authorization: Basic $pair" -H "Content-Type: application/json" --data-binary '@-' "http://localhost:13000/api/v1/user/repos"
+    $bodyFile = Join-Path $env:TEMP 'kitchen-repo.json'
+    [IO.File]::WriteAllText($bodyFile, $body)
+    $created = & curl.exe -s -o NUL -w "%{http_code}" -H "Authorization: Basic $pair" -H "Content-Type: application/json" --data-binary "@$bodyFile" "http://localhost:13000/api/v1/user/repos"
+    Remove-Item $bodyFile -ErrorAction SilentlyContinue
+    if ($created -ne '201') { throw "Could not create Gitea repository kitchen/esb (HTTP $created)" }
     Write-Host "Created Gitea repository kitchen/esb (the shared integration repository)."
 }
 

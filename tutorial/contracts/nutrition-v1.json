@@ -29,7 +29,8 @@
                     "type": "string"
                   },
                   "ingredients": {
-                    "type": "array"
+                    "type": "array",
+                    "items": {}
                   }
                 }
               }
@@ -66,7 +67,8 @@
                 ],
                 "properties": {
                   "ingredients": {
-                    "type": "array"
+                    "type": "array",
+                    "items": {}
                   }
                 }
               }
