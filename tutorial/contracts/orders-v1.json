@@ -30,7 +30,8 @@
                     "type": "string"
                   },
                   "items": {
-                    "type": "array"
+                    "type": "array",
+                    "items": {}
                   }
                 }
               }
